@@ -1,0 +1,126 @@
+/* ------- CYBERPUNK ANIMATED GRID BACKGROUND ------- */
+.cyber-grid {
+  background-size: 60px 60px;
+  background-image: linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+  animation: gridMove 10s linear infinite;
+}
+
+@keyframes gridMove {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 60px 60px, 60px 60px;
+  }
+}
+
+/* ------- FLOATING PARTICLES ------- */
+.cyber-particles::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(0, 255, 255, 0.15) 2px,
+    transparent 2px
+  );
+  background-size: 40px 40px;
+  animation: fadeParticles 6s infinite alternate;
+}
+
+@keyframes fadeParticles {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* ------- RAIN / TECH NOISE ------- */
+.cyber-noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("https://grainy-gradients.vercel.app/noise.svg");
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* ------- GLITCH EFFECT ------- */
+.glitch {
+  position: relative;
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+}
+
+.glitch::before {
+  animation: glitch1 1s infinite;
+  color: #ff00ff;
+  clip-path: inset(0 0 20% 0);
+}
+
+.glitch::after {
+  animation: glitch2 1s infinite;
+  color: #00ffaa;
+  clip-path: inset(80% 0 0 0);
+}
+
+@keyframes glitch1 {
+  0% {
+    transform: translate(2px, -2px);
+  }
+  100% {
+    transform: translate(-2px, 2px);
+  }
+}
+
+@keyframes glitch2 {
+  0% {
+    transform: translate(-2px, 2px);
+  }
+  100% {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* ------- SCANNING LINES ------- */
+.scanlines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 255, 0.15) 0,
+    rgba(0, 255, 255, 0.15) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+  animation: scan 8s linear infinite;
+}
+
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+.hologram-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(0, 255, 255, 0.1), transparent 70%);
+  pointer-events: none;
+  filter: blur(40px);
+}

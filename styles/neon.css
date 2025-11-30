@@ -1,0 +1,71 @@
+/* Animated neon border */
+.neon-border {
+  border: 2px solid rgba(0, 255, 255, 0.4);
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.4),
+    inset 0 0 15px rgba(0, 255, 255, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.neon-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 255, 255, 0.8),
+    rgba(138, 43, 226, 0.8),
+    rgba(0, 255, 255, 0.8)
+  );
+  filter: blur(10px);
+  animation: spin 4s linear infinite;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Glass neon card */
+.glass-neon {
+  background: rgba(10, 10, 25, 0.5);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+  border-radius: 20px;
+}
+
+/* Animated gradient text */
+.neon-text {
+  background: linear-gradient(90deg, #00eaff, #b026ff, #ff00ff);
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: neonText 4s linear infinite;
+  background-size: 300%;
+}
+
+@keyframes neonText {
+  0% {
+    background-position: 0%;
+  }
+  100% {
+    background-position: 200%;
+  }
+}
+
+/* Neon button */
+.neon-btn {
+  color: #00eaff;
+  border: 2px solid #00eaff;
+  padding: 16px 40px;
+  border-radius: 12px;
+  text-shadow: 0 0 10px #00eaff;
+  box-shadow: 0 0 20px #00eaff;
+  transition: 0.3s;
+}
+
+.neon-btn:hover {
+  background: #00eaff;
+  color: black;
+  box-shadow: 0 0 30px #00eaff, 0 0 60px #00eaff;
+}

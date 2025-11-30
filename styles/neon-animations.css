@@ -1,0 +1,105 @@
+/* FLOATING PARTICLES */
+.floating-particles::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(0, 255, 255, 0.2) 2px,
+    transparent 2px
+  );
+  background-size: 40px 40px;
+  animation: particlesMove 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes particlesMove {
+  0% {
+    transform: translateY(0px);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(-20px);
+    opacity: 0.5;
+  }
+}
+
+/* NEON FOG / LIGHT WAVES */
+.neon-fog::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 20%,
+    rgba(0, 238, 255, 0.25),
+    transparent 70%
+  );
+  filter: blur(60px);
+  animation: fogWave 10s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes fogWave {
+  0% {
+    transform: translateX(-30px);
+  }
+  100% {
+    transform: translateX(30px);
+  }
+}
+
+/* ANIMATED GRADIENT GLOW */
+.neon-glow {
+  background: linear-gradient(120deg, #00eaff, #b026ff, #ff00ff);
+  background-size: 300% 300%;
+  animation: neonGlow 8s ease infinite;
+}
+
+@keyframes neonGlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* LIGHT SWEEP (SHINE EFFECT) */
+.light-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: sweep 4s infinite;
+}
+
+@keyframes sweep {
+  50% {
+    transform: translateX(100%);
+  }
+}
+
+/* NEON PULSE */
+.neon-pulse {
+  animation: pulse 2.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    filter: drop-shadow(0 0 0px #00eaff);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px #00eaff);
+  }
+  100% {
+    filter: drop-shadow(0 0 0px #00eaff);
+  }
+}
