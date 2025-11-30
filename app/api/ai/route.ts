@@ -1,16 +1,12 @@
 import Groq from "groq-sdk";
-import Replicate from "replicate";
 import { NextResponse } from "next/server";
 
+// -------------------- SETUP --------------------
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY!,
 });
 
-const replicate = new Replicate({
-  auth: process.env.REPLICATE_API_KEY!,
-});
-
-// -------------------- JSON EXTRACTOR (SAFE) --------------------
+// -------------------- JSON EXTRACTOR --------------------
 function extractJSON(text: string) {
   const first = text.indexOf("{");
   const last = text.lastIndexOf("}");
@@ -38,33 +34,31 @@ function normalizeUi(ui: any) {
   };
 }
 
-// -------------------- IMAGE GENERATOR (Replicate FLUX) --------------------
+// -------------------- FAL IMAGE GENERATOR --------------------
 async function generateImage(prompt: string) {
   try {
-    // 1. Create prediction
-    let prediction = await replicate.predictions.create({
-      version: "black-forest-labs/flux-schnell",
-      input: { prompt },
+    const response = await fetch("https://fal.run/fal-ai/flux/schnell", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.FAL_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        prompt,
+        image_size: "1024x1024",
+      }),
     });
 
-    // 2. Poll until finished (NEW API)
-    while (
-      prediction.status !== "succeeded" &&
-      prediction.status !== "failed" &&
-      prediction.status !== "canceled"
-    ) {
-      await new Promise((res) => setTimeout(res, 1500));
-      prediction = await replicate.predictions.get(prediction.id);
-    }
+    const data = await response.json();
 
-    // 3. Return image URL
-    if (prediction.status === "succeeded" && prediction.output?.length > 0) {
-      return prediction.output[0];
+    // FAL returns:  { images: [ { url } ] }
+    if (data?.images?.length > 0) {
+      return data.images[0].url;
     }
 
     return "";
   } catch (err) {
-    console.error("IMAGE GENERATION ERROR:", err);
+    console.error("FAL IMAGE ERROR:", err);
     return "";
   }
 }
@@ -74,7 +68,7 @@ export async function POST(req: Request) {
   try {
     const { message } = await req.json();
 
-    // 1️⃣ Generate JSON layout using Groq
+    // 1️⃣ Ask Groq to generate JSON UI
     const completion = await groq.chat.completions.create({
       model: "llama-3.1-8b-instant",
       messages: [
@@ -84,106 +78,46 @@ export async function POST(req: Request) {
 RETURN JSON ONLY.
 NO markdown. NO backticks. NO explanation.
 
-YOU MUST ALWAYS RETURN ALL SECTIONS IN THIS ORDER:
-
-[
-  { "type": "navbar" },
-  { "type": "hero" },
-  { "type": "about" },
-  { "type": "services" },
-  { "type": "projects" },
-  { "type": "testimonials" },
-  { "type": "cta" },
-  { "type": "contact" },
-  { "type": "footer" }
-]
-
-FULL JSON TEMPLATE YOU MUST ALWAYS RETURN:
+YOU MUST ALWAYS RETURN:
 
 {
   "theme": "futuristic-neon",
   "sections": [
-    {
-      "type": "navbar",
-      "logo": "string",
-      "links": ["Home","About","Projects","Contact"]
-    },
-    {
-      "type": "hero",
-      "title": "string",
-      "subtitle": "string",
-      "background": ""
-    },
-    {
-      "type": "about",
-      "title": "string",
-      "content": "string",
-      "image": ""
-    },
-    {
-      "type": "services",
-      "items": [
-        { "name": "string", "description": "string", "icon": "⚡" }
-      ]
-    },
-    {
-      "type": "projects",
-      "items": [
-        { "name": "string", "description": "string", "image": "" }
-      ]
-    },
-    {
-      "type": "testimonials",
-      "items": [
-        { "name": "string", "quote": "string", "avatar": "" }
-      ]
-    },
-    {
-      "type": "cta",
-      "title": "string",
-      "button": "string",
-      "link": "/"
-    },
-    {
-      "type": "contact",
-      "email": "example@mail.com",
-      "phone": "1234567890",
-      "location": "string"
-    },
-    {
-      "type": "footer",
-      "text": "© 2025 Neon Futuristic Website"
-    }
+    { "type": "navbar", "logo": "string", "links": ["Home","About","Projects","Contact"] },
+    { "type": "hero", "title": "string", "subtitle": "string", "background": "" },
+    { "type": "about", "title": "string", "content": "string", "image": "" },
+    { "type": "services", "items": [ { "name": "string", "description": "string", "icon": "⚡" } ] },
+    { "type": "projects", "items": [ { "name": "string", "description": "string", "image": "" } ] },
+    { "type": "testimonials", "items": [ { "name": "string", "quote": "string", "avatar": "" } ] },
+    { "type": "cta", "title": "string", "button": "string", "link": "/" },
+    { "type": "contact", "email": "mail@mail.com", "phone": "12345", "location": "string" },
+    { "type": "footer", "text": "© 2025 Neon Futuristic Website" }
   ]
 }
 
 RULES:
-- ALWAYS generate ALL SECTIONS.
-- NEVER return empty sections.
-- NEVER return empty array.
-- ALWAYS fill with placeholder text.
+- ALWAYS return all sections.
+- NEVER return empty fields.
 - ALWAYS follow futuristic neon theme.
-`,
+        `,
         },
         { role: "user", content: message },
       ],
     });
 
-    // CLEAN AI RESPONSE
     let raw = completion.choices[0].message.content || "";
     raw = raw
       .replace(/```json/gi, "")
       .replace(/```/g, "")
       .trim();
 
-    // SAFE JSON extraction
     let ui = extractJSON(raw);
 
-    // 2️⃣ Auto-generate images for each section type
+    // 2️⃣ Auto-Generate Images With FAL
     for (const section of ui.sections) {
       if (section.type === "hero") {
         section.background = await generateImage(
-          `futuristic neon cyberpunk background ${section.title}`
+          `futuristic neon cyberpunk landscape ${section.title}`
         );
       }
 
@@ -196,7 +130,7 @@ RULES:
       if (section.type === "projects") {
         for (const p of section.items) {
           p.image = await generateImage(
-            `cyberpunk neon futuristic project thumbnail ${p.name}`
+            `cyberpunk neon futuristic project showcase ${p.name}`
           );
         }
       }
@@ -210,7 +144,7 @@ RULES:
       }
     }
 
-    // 3️⃣ Normalize UI and return
+    // 3️⃣ Normalize and return
     const normalized = normalizeUi(ui);
     return NextResponse.json(normalized);
   } catch (err: any) {
